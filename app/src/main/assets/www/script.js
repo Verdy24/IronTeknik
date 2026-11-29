@@ -495,12 +495,12 @@ function buildOfferLetterPdf(dataItems, dateText, recipientData, letterInfoData)
         const hasService = item.servicePrice > 0;
         const nameLines = wrapPdfText(item.name, columns[1] - 14, 7.4);
 
-        // Slightly relaxed line spacing keeps long item names comfortable to read.
         const nameLineHeight = 8;
         const serviceGap = hasService ? 2 : 0;
         const nameHeight = nameLines.length * nameLineHeight + serviceGap + (hasService ? 8 : 0);
         const moneyLineHeight = 10;
-        const moneyHeight = hasService ? moneyLineHeight * 2 : 8;
+        const servicePriceOffset = nameLines.length * nameLineHeight + serviceGap;
+        const moneyHeight = hasService ? servicePriceOffset + 8 : 8;
         const rowHeight = Math.max(20, nameHeight + 4, moneyHeight + 4);
         const top = y;
         const bottom = y - rowHeight;
@@ -523,23 +523,23 @@ function buildOfferLetterPdf(dataItems, dateText, recipientData, letterInfoData)
             nameY -= nameLineHeight;
         });
 
+        let serviceY = null;
         if (hasService) {
             nameY -= serviceGap;
-            page.text("Jasa pengerjaan", columnX[1] + 6, nameY, 7.4);
+            serviceY = nameY;
+            page.text("Jasa pengerjaan", columnX[1] + 6, serviceY, 7.4);
         }
 
         const itemSubtotal = item.quantity * item.unitPrice;
         const serviceSubtotal = item.quantity * item.servicePrice;
 
-        let priceY = top - 8;
-
-        page.text(formatCurrency(item.unitPrice), columnX[5] - 7, priceY, 7.4, { align: "right" });
-        page.text(formatCurrency(itemSubtotal), columnX[6] - 7, priceY, 7.4, { align: "right" });
+        page.text(formatCurrency(item.unitPrice), columnX[5] - 7, top - 8, 7.4, { align: "right" });
+        page.text(formatCurrency(itemSubtotal), columnX[6] - 7, top - 8, 7.4, { align: "right" });
 
         if (hasService) {
-            priceY -= moneyLineHeight;
-            page.text(formatCurrency(item.servicePrice), columnX[5] - 7, priceY, 7.4, { align: "right" });
-            page.text(formatCurrency(serviceSubtotal), columnX[6] - 7, priceY, 7.4, { align: "right" });
+            // Place service prices on the exact baseline used by "Jasa pengerjaan".
+            page.text(formatCurrency(item.servicePrice), columnX[5] - 7, serviceY, 7.4, { align: "right" });
+            page.text(formatCurrency(serviceSubtotal), columnX[6] - 7, serviceY, 7.4, { align: "right" });
         }
 
         y = bottom;
