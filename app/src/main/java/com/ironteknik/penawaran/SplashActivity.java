@@ -11,7 +11,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 public class SplashActivity extends Activity {
-    private static final long SPLASH_DURATION_MS = 1250L;
+    private static final long SPLASH_DURATION_MS = 1750L;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
