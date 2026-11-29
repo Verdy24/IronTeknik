@@ -505,7 +505,7 @@ function buildOfferLetterPdf(dataItems, dateText, recipientData, letterInfoData)
 
         const midY = top - rowHeight / 2 - 3;
 
-        page.text(String(index + 1), columnX[0] + columns[0] / 2, midY, 9.5, { align: "center" });
+        page.text(String(index + 1), columnX[0] + columns[0] / 2, midY, 8, { align: "center" });
         page.text(String(item.quantity), columnX[2] + columns[2] / 2, midY, 8, { align: "center" });
         page.text(String(item.unit).toUpperCase(), columnX[3] + columns[3] / 2, midY, 8, { align: "center" });
 
@@ -527,7 +527,7 @@ function buildOfferLetterPdf(dataItems, dateText, recipientData, letterInfoData)
         let priceY = top - 10;
 
         page.text(formatCurrency(item.unitPrice), columnX[5] - 7, priceY, 7.6, { align: "right" });
-        page.text(formatCurrency(itemSubtotal), columnX[6] - 7, priceY, 9.3, { align: "right" });
+        page.text(formatCurrency(itemSubtotal), columnX[6] - 7, priceY, 7.6, { align: "right" });
 
         if (hasService) {
             priceY -= 9;
