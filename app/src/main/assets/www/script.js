@@ -499,7 +499,7 @@ function buildOfferLetterPdf(dataItems, dateText, recipientData, letterInfoData)
         const nameLineHeight = 8;
         const serviceGap = hasService ? 2 : 0;
         const nameHeight = nameLines.length * nameLineHeight + serviceGap + (hasService ? 8 : 0);
-        const moneyLineHeight = 8.5;
+        const moneyLineHeight = 10;
         const moneyHeight = hasService ? moneyLineHeight * 2 : 8;
         const rowHeight = Math.max(20, nameHeight + 4, moneyHeight + 4);
         const top = y;
