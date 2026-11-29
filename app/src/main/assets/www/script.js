@@ -558,38 +558,39 @@ function buildOfferLetterPdf(dataItems, dateText, recipientData, letterInfoData)
     }
 
     function drawFinalSection() {
-        drawTextLine("Note:", marginLeft, 10.5, { bold: true });
+        drawTextLine("Note:", marginLeft, 9.5, { bold: true, lineHeight: 12 });
 
         const notePrefix = `* Pembayaran dilakukan melalui transfer bank ${letterInfoData.bankName} `;
         const rekText = `no rek ${letterInfoData.accountNumber}`;
         const noteSuffix = `atas nama ${letterInfoData.accountHolder}.`;
 
-        page.text(notePrefix, marginLeft, y, 10.5);
-        page.text(rekText, marginLeft + estimatePdfTextWidth(notePrefix, 10.5), y, 10.5, { bold: true });
+        page.text(notePrefix, marginLeft, y, 9.5);
+        page.text(rekText, marginLeft + estimatePdfTextWidth(notePrefix, 9.5), y, 9.5, { bold: true });
         page.text(
             noteSuffix,
-            marginLeft + estimatePdfTextWidth(notePrefix, 10.5) + estimatePdfTextWidth(rekText, 10.5, true) + 4,
+            marginLeft + estimatePdfTextWidth(notePrefix, 9.5) + estimatePdfTextWidth(rekText, 9.5, true) + 4,
             y,
-            10.5
+            9.5
         );
 
-        y -= 24;
+        y -= 15;
 
         drawParagraph(
             "Demikian penawaran ini kami sampaikan. Kami berharap dapat menjalin kerja sama yang baik dengan perusahaan Anda. Atas perhatian dan kepercayaannya, kami ucapkan terima kasih.",
             marginLeft,
             tableWidth,
-            10.5
+            9.5,
+            { lineHeight: 12 }
         );
 
-        y -= 18;
+        y -= 10;
 
-        drawTextLine("Hormat kami,", marginLeft, 10.5);
-        drawTextLine("IRON TEKNIK", marginLeft, 10.5, { bold: true });
+        drawTextLine("Hormat kami,", marginLeft, 9.5, { lineHeight: 12 });
+        drawTextLine("IRON TEKNIK", marginLeft, 9.5, { bold: true, lineHeight: 12 });
 
-        y -= 40;
+        y -= 24;
 
-        drawTextLine(letterInfoData.ownerName, marginLeft, 10.5);
+        drawTextLine(letterInfoData.ownerName, marginLeft, 9.5, { lineHeight: 12 });
     }
 
     drawAddressBlock();
@@ -603,7 +604,7 @@ function buildOfferLetterPdf(dataItems, dateText, recipientData, letterInfoData)
         const hasService = item.servicePrice > 0;
         const rowPreviewLines = wrapPdfText(item.name, columns[1] - 14, 7.6).length;
         const estimatedRowHeight = Math.max(18, rowPreviewLines * 7 + (hasService ? 10 : 3));
-        const reserveFinalSpace = index === dataItems.length - 1 ? 165 : 24;
+        const reserveFinalSpace = index === dataItems.length - 1 ? 135 : 24;
 
         if (y - estimatedRowHeight < marginBottom + reserveFinalSpace) {
             addPage();
@@ -615,7 +616,7 @@ function buildOfferLetterPdf(dataItems, dateText, recipientData, letterInfoData)
         drawItemRow(item, index);
     });
 
-    if (y < marginBottom + 180) {
+    if (y < marginBottom + 135) {
         addPage();
         page.text("Lanjutan Penawaran Harga", marginLeft, y, 11, { bold: true });
         y -= 22;
