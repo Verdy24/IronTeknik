@@ -531,8 +531,8 @@ function buildOfferLetterPdf(dataItems, dateText, recipientData, letterInfoData)
 
         if (hasService) {
             priceY -= 9;
-            page.text(formatCurrency(item.servicePrice), columnX[5] - 7, priceY, 9.3, { align: "right" });
-            page.text(formatCurrency(serviceSubtotal), columnX[6] - 7, priceY, 9.3, { align: "right" });
+            page.text(formatCurrency(item.servicePrice), columnX[5] - 7, priceY, 7.6, { align: "right" });
+            page.text(formatCurrency(serviceSubtotal), columnX[6] - 7, priceY, 7.6, { align: "right" });
         }
 
         y = bottom;
