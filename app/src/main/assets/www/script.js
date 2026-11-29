@@ -610,7 +610,7 @@ function buildOfferLetterPdf(dataItems, dateText, recipientData, letterInfoData)
     dataItems.forEach((item, index) => {
         const hasService = item.servicePrice > 0;
         const rowPreviewLines = wrapPdfText(item.name, columns[1] - 14, 7.4).length;
-        const estimatedRowHeight = Math.max(20, rowPreviewLines * 8 + (hasService ? 14 : 4));
+        const estimatedRowHeight = Math.max(24, rowPreviewLines * 8 + (hasService ? 14 : 4));
         const reserveFinalSpace = index === dataItems.length - 1 ? 135 : 24;
 
         if (y - estimatedRowHeight < marginBottom + reserveFinalSpace) {
