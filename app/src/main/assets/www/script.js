@@ -700,6 +700,30 @@ function createPdfFile(pageStreams, pageWidth, pageHeight) {
 }
 
 function downloadBlob(bytes, fileName, mimeType) {
+    // Android WebView must use the native bridge; anchor downloads are not
+    // consistently supported for blob: URLs inside an offline WebView.
+    if (window.AndroidPdf && typeof window.AndroidPdf.savePdf === "function") {
+        try {
+            const byteArray = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+            let binary = "";
+            const chunkSize = 0x8000;
+
+            for (let offset = 0; offset < byteArray.length; offset += chunkSize) {
+                const chunk = byteArray.subarray(offset, Math.min(offset + chunkSize, byteArray.length));
+                binary += String.fromCharCode.apply(null, chunk);
+            }
+
+            const base64Pdf = btoa(binary);
+            window.AndroidPdf.savePdf(fileName, base64Pdf);
+            return;
+        } catch (error) {
+            console.error("Android PDF save failed:", error);
+            alert("PDF berhasil dibuat, tetapi gagal disimpan ke Download Android. " + (error.message || ""));
+            return;
+        }
+    }
+
+    // Browser fallback for the V1 web application.
     const blob = new Blob([bytes], { type: mimeType });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
