@@ -443,33 +443,35 @@ function buildOfferLetterPdf(dataItems, dateText, recipientData, letterInfoData)
 
     function drawAddressBlock() {
         page.text(dateText, pageWidth - marginRight, y, 10.5, { align: "right" });
-        y -= 25;
+        y -= 20;
 
-        drawTextLine("Kepada Yth.", marginLeft, 10.5);
-        drawTextLine(recipientData.name, marginLeft, 10.5);
+        drawTextLine("Kepada Yth.", marginLeft, 10.5, { lineHeight: 13 });
+        drawTextLine(recipientData.name, marginLeft, 10.5, { lineHeight: 13 });
 
         const addressLines = wrapPdfText(recipientData.address, tableWidth, 10.5);
-        addressLines.forEach(line => drawTextLine(line, marginLeft, 10.5));
+        addressLines.forEach(line => drawTextLine(line, marginLeft, 10.5, { lineHeight: 13 }));
 
-        y -= 7;
+        y -= 4;
 
-        drawTextLine("Perihal: Penawaran Harga Jasa Gulung dan Servis Dinamo", marginLeft, 10.5, { bold: true });
+        drawTextLine("Perihal: Penawaran Harga Jasa Gulung dan Servis Dinamo", marginLeft, 10.5, { bold: true, lineHeight: 13 });
 
-        y -= 7;
+        y -= 4;
 
-        drawTextLine("Dengan hormat,", marginLeft, 10.5);
+        drawTextLine("Dengan hormat,", marginLeft, 10.5, { lineHeight: 13 });
 
         drawParagraph(
             "Sehubungan dengan kebutuhan jasa servis dan gulung dinamo, bersama ini kami sampaikan penawaran harga dengan rincian sebagai berikut:",
             marginLeft,
             tableWidth,
-            10.5
+            10.5,
+            { lineHeight: 13 }
         );
 
-        y -= 8;
+        // Keep the introduction close to the table to preserve useful space on A4.
+        y -= 3;
     }
 
-    function drawTableHeader() {
+        function drawTableHeader() {
         const headerHeight = 20;
         const top = y;
         const bottom = y - headerHeight;
@@ -491,10 +493,15 @@ function buildOfferLetterPdf(dataItems, dateText, recipientData, letterInfoData)
 
     function drawItemRow(item, index) {
         const hasService = item.servicePrice > 0;
-        const nameLines = wrapPdfText(item.name, columns[1] - 14, 7.2);
-        const nameHeight = nameLines.length * 7 + (hasService ? 7 : 0);
-        const moneyHeight = hasService ? 17 : 8;
-        const rowHeight = Math.max(18, nameHeight + 3, moneyHeight + 3);
+        const nameLines = wrapPdfText(item.name, columns[1] - 14, 7.4);
+
+        // Slightly relaxed line spacing keeps long item names comfortable to read.
+        const nameLineHeight = 8;
+        const serviceGap = hasService ? 2 : 0;
+        const nameHeight = nameLines.length * nameLineHeight + serviceGap + (hasService ? 8 : 0);
+        const moneyLineHeight = 8.5;
+        const moneyHeight = hasService ? moneyLineHeight * 2 : 8;
+        const rowHeight = Math.max(20, nameHeight + 4, moneyHeight + 4);
         const top = y;
         const bottom = y - rowHeight;
 
@@ -512,13 +519,13 @@ function buildOfferLetterPdf(dataItems, dateText, recipientData, letterInfoData)
         let nameY = top - 8;
 
         nameLines.forEach(line => {
-            page.text(line, columnX[1] + 6, nameY, 7.2);
-            nameY -= 7;
+            page.text(line, columnX[1] + 6, nameY, 7.4);
+            nameY -= nameLineHeight;
         });
 
         if (hasService) {
-            nameY -= 1;
-            page.text("JASA PENGERJAAN", columnX[1] + 6, nameY, 7.2);
+            nameY -= serviceGap;
+            page.text("Jasa pengerjaan", columnX[1] + 6, nameY, 7.4);
         }
 
         const itemSubtotal = item.quantity * item.unitPrice;
@@ -526,19 +533,19 @@ function buildOfferLetterPdf(dataItems, dateText, recipientData, letterInfoData)
 
         let priceY = top - 8;
 
-        page.text(formatCurrency(item.unitPrice), columnX[5] - 7, priceY, 7.2, { align: "right" });
-        page.text(formatCurrency(itemSubtotal), columnX[6] - 7, priceY, 7.6, { align: "right" });
+        page.text(formatCurrency(item.unitPrice), columnX[5] - 7, priceY, 7.4, { align: "right" });
+        page.text(formatCurrency(itemSubtotal), columnX[6] - 7, priceY, 7.4, { align: "right" });
 
         if (hasService) {
-            priceY -= 9;
-            page.text(formatCurrency(item.servicePrice), columnX[5] - 7, priceY, 7.6, { align: "right" });
-            page.text(formatCurrency(serviceSubtotal), columnX[6] - 7, priceY, 7.6, { align: "right" });
+            priceY -= moneyLineHeight;
+            page.text(formatCurrency(item.servicePrice), columnX[5] - 7, priceY, 7.4, { align: "right" });
+            page.text(formatCurrency(serviceSubtotal), columnX[6] - 7, priceY, 7.4, { align: "right" });
         }
 
         y = bottom;
     }
 
-    function drawTotalRow(total) {
+        function drawTotalRow(total) {
         const rowHeight = 20;
         const top = y;
         const bottom = y - rowHeight;
@@ -602,8 +609,8 @@ function buildOfferLetterPdf(dataItems, dateText, recipientData, letterInfoData)
 
     dataItems.forEach((item, index) => {
         const hasService = item.servicePrice > 0;
-        const rowPreviewLines = wrapPdfText(item.name, columns[1] - 14, 7.6).length;
-        const estimatedRowHeight = Math.max(18, rowPreviewLines * 7 + (hasService ? 10 : 3));
+        const rowPreviewLines = wrapPdfText(item.name, columns[1] - 14, 7.4).length;
+        const estimatedRowHeight = Math.max(20, rowPreviewLines * 8 + (hasService ? 14 : 4));
         const reserveFinalSpace = index === dataItems.length - 1 ? 135 : 24;
 
         if (y - estimatedRowHeight < marginBottom + reserveFinalSpace) {
