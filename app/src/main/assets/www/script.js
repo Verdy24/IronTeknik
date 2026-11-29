@@ -470,7 +470,7 @@ function buildOfferLetterPdf(dataItems, dateText, recipientData, letterInfoData)
     }
 
     function drawTableHeader() {
-        const headerHeight = 24;
+        const headerHeight = 20;
         const top = y;
         const bottom = y - headerHeight;
 
@@ -483,7 +483,7 @@ function buildOfferLetterPdf(dataItems, dateText, recipientData, letterInfoData)
 
         headers.forEach((header, index) => {
             const centerX = columnX[index] + columns[index] / 2;
-            page.text(header, centerX, top - 15, 8.5, { bold: true, align: "center" });
+            page.text(header, centerX, top - 13, 7.8, { bold: true, align: "center" });
         });
 
         y = bottom;
@@ -491,10 +491,10 @@ function buildOfferLetterPdf(dataItems, dateText, recipientData, letterInfoData)
 
     function drawItemRow(item, index) {
         const hasService = item.servicePrice > 0;
-        const nameLines = wrapPdfText(item.name, columns[1] - 14, 9.3);
-        const nameHeight = nameLines.length * 12 + (hasService ? 20 : 0);
-        const moneyHeight = hasService ? 31 : 13;
-        const rowHeight = Math.max(34, nameHeight + 12, moneyHeight + 12);
+        const nameLines = wrapPdfText(item.name, columns[1] - 14, 7.6);
+        const nameHeight = nameLines.length * 8 + (hasService ? 9 : 0);
+        const moneyHeight = hasService ? 17 : 8;
+        const rowHeight = Math.max(22, nameHeight + 4, moneyHeight + 4);
         const top = y;
         const bottom = y - rowHeight;
 
@@ -506,31 +506,31 @@ function buildOfferLetterPdf(dataItems, dateText, recipientData, letterInfoData)
         const midY = top - rowHeight / 2 - 3;
 
         page.text(String(index + 1), columnX[0] + columns[0] / 2, midY, 9.5, { align: "center" });
-        page.text(String(item.quantity), columnX[2] + columns[2] / 2, midY, 9.5, { align: "center" });
-        page.text(String(item.unit).toUpperCase(), columnX[3] + columns[3] / 2, midY, 9.5, { align: "center" });
+        page.text(String(item.quantity), columnX[2] + columns[2] / 2, midY, 8, { align: "center" });
+        page.text(String(item.unit).toUpperCase(), columnX[3] + columns[3] / 2, midY, 8, { align: "center" });
 
-        let nameY = top - 14;
+        let nameY = top - 10;
 
         nameLines.forEach(line => {
-            page.text(line, columnX[1] + 7, nameY, 9.3);
-            nameY -= 12;
+            page.text(line, columnX[1] + 6, nameY, 7.6);
+            nameY -= 8;
         });
 
         if (hasService) {
-            nameY -= 7;
-            page.text("JASA PENGERJAAN", columnX[1] + 7, nameY, 9.3);
+            nameY -= 1;
+            page.text("JASA PENGERJAAN", columnX[1] + 6, nameY, 7.6);
         }
 
         const itemSubtotal = item.quantity * item.unitPrice;
         const serviceSubtotal = item.quantity * item.servicePrice;
 
-        let priceY = top - 14;
+        let priceY = top - 10;
 
-        page.text(formatCurrency(item.unitPrice), columnX[5] - 7, priceY, 9.3, { align: "right" });
+        page.text(formatCurrency(item.unitPrice), columnX[5] - 7, priceY, 7.6, { align: "right" });
         page.text(formatCurrency(itemSubtotal), columnX[6] - 7, priceY, 9.3, { align: "right" });
 
         if (hasService) {
-            priceY -= 19;
+            priceY -= 9;
             page.text(formatCurrency(item.servicePrice), columnX[5] - 7, priceY, 9.3, { align: "right" });
             page.text(formatCurrency(serviceSubtotal), columnX[6] - 7, priceY, 9.3, { align: "right" });
         }
@@ -539,7 +539,7 @@ function buildOfferLetterPdf(dataItems, dateText, recipientData, letterInfoData)
     }
 
     function drawTotalRow(total) {
-        const rowHeight = 23;
+        const rowHeight = 20;
         const top = y;
         const bottom = y - rowHeight;
         const labelX1 = columnX[0];
@@ -551,19 +551,18 @@ function buildOfferLetterPdf(dataItems, dateText, recipientData, letterInfoData)
         page.line(labelX2, top, labelX2, bottom, 0.7);
         page.line(columnX[6], top, columnX[6], bottom, 0.7);
 
-        page.text("Jumlah", labelX1 + (labelX2 - labelX1) / 2, top - 15, 9.5, { bold: true, align: "center" });
-        page.text(formatCurrency(total), columnX[6] - 7, top - 15, 9.5, { bold: true, align: "right" });
+        page.text("Jumlah", labelX1 + (labelX2 - labelX1) / 2, top - 13, 8.8, { bold: true, align: "center" });
+        page.text(formatCurrency(total), columnX[6] - 7, top - 13, 8.8, { bold: true, align: "right" });
 
         y = bottom - 15;
     }
 
     function drawFinalSection() {
         drawTextLine("Note:", marginLeft, 10.5, { bold: true });
-        drawTextLine("* Harga belum termasuk pajak (PPN 11%).", marginLeft, 10.5);
 
         const notePrefix = `* Pembayaran dilakukan melalui transfer bank ${letterInfoData.bankName} `;
         const rekText = `no rek ${letterInfoData.accountNumber}`;
-        const noteSuffix = ` atas nama ${letterInfoData.accountHolder}.`;
+        const noteSuffix = `atas nama ${letterInfoData.accountHolder}.`;
 
         page.text(notePrefix, marginLeft, y, 10.5);
         page.text(rekText, marginLeft + estimatePdfTextWidth(notePrefix, 10.5), y, 10.5, { bold: true });
@@ -602,9 +601,9 @@ function buildOfferLetterPdf(dataItems, dateText, recipientData, letterInfoData)
 
     dataItems.forEach((item, index) => {
         const hasService = item.servicePrice > 0;
-        const rowPreviewLines = wrapPdfText(item.name, columns[1] - 14, 9.3).length;
-        const estimatedRowHeight = Math.max(34, rowPreviewLines * 12 + (hasService ? 32 : 12));
-        const reserveFinalSpace = index === dataItems.length - 1 ? 190 : 40;
+        const rowPreviewLines = wrapPdfText(item.name, columns[1] - 14, 7.6).length;
+        const estimatedRowHeight = Math.max(22, rowPreviewLines * 8 + (hasService ? 13 : 4));
+        const reserveFinalSpace = index === dataItems.length - 1 ? 180 : 30;
 
         if (y - estimatedRowHeight < marginBottom + reserveFinalSpace) {
             addPage();
@@ -616,7 +615,7 @@ function buildOfferLetterPdf(dataItems, dateText, recipientData, letterInfoData)
         drawItemRow(item, index);
     });
 
-    if (y < marginBottom + 205) {
+    if (y < marginBottom + 180) {
         addPage();
         page.text("Lanjutan Penawaran Harga", marginLeft, y, 11, { bold: true });
         y -= 22;
@@ -701,12 +700,6 @@ function createPdfFile(pageStreams, pageWidth, pageHeight) {
 }
 
 function downloadBlob(bytes, fileName, mimeType) {
-    if (window.AndroidPdf && typeof window.AndroidPdf.savePdf === "function" && mimeType === "application/pdf") {
-        const base64Pdf = bytesToBase64(bytes);
-        window.AndroidPdf.savePdf(fileName, base64Pdf);
-        return;
-    }
-
     const blob = new Blob([bytes], { type: mimeType });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -719,18 +712,6 @@ function downloadBlob(bytes, fileName, mimeType) {
     link.remove();
 
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-function bytesToBase64(bytes) {
-    let binary = "";
-    const chunkSize = 0x8000;
-
-    for (let i = 0; i < bytes.length; i += chunkSize) {
-        const chunk = bytes.slice(i, i + chunkSize);
-        binary += String.fromCharCode.apply(null, chunk);
-    }
-
-    return btoa(binary);
 }
 
 function mmToPt(value) {
